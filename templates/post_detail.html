@@ -1,0 +1,93 @@
+{% extends 'layout/base.html' %} {% block custom_css %}
+  <style>
+    .post-content img {
+      max-width: 100% !important;
+    }
+  </style>
+{% endblock %} {% block content %}
+  {% include 'components/navbar.html' %}
+  <div class="container my-5">
+    <h2>{{ post.title }}</h2>
+    <p class="text-secondary">{{ post.updated_at|date:'d F, Y' }}</p>
+    <a href="{% url 'users:profile-info' pk=post.user.id %}">{{ post.user.get_full_username }}</a>
+    <hr />
+    <div>
+      <div class="d-flex gap-3">
+        <span>просмотры: {{ post.views }}</span>
+        <span>Лайки: {{ post.likes.all.count }}</span>
+        <span>Дизлайки: {{ post.dislikes.all.count }}</span>
+      </div>
+      <div class="bg-light rounded p-3 mt-3 border">
+        <div class="d-flex">
+          {% if request.user.is_authenticated %}
+            <form action="{% url 'posts:like_post' post.pk %}" method="post" class="me-2">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-success"><i class="bi bi-hand-thumbs-up{% if request.user in post.likes.all %}-fill{% endif %}"></i></button>
+            </form>
+            <form action="{% url 'posts:dislike_post' post.pk %}" method="post" class="me-2">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger"><i class="bi bi-hand-thumbs-down{% if request.user in post.dislikes.all %}-fill{% endif %}"></i></button>
+            </form>
+            {% if request.user == post.user %}
+              <button type="button" class="btn btn-danger ms-auto" data-bs-toggle="modal" data-bs-target="#deletePostModal">Удалить пост</button>
+              <a href="{% url 'posts:update_post' pk=post.id %}" class="btn btn-warning ms-2">Изменить пост</a>
+            {% endif %}
+          {% else %}
+            <p class="text-danger">Авторизуйтесь для взаимодействии с постом !</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="deletePostModal" tabindex="-1" aria-labelledby="deletePostModal" aria-hidden="true">
+      <div class="modal-dialog">
+        <form action="{% url "posts:delete_post" pk=post.id %}">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="deletePostModalLabel">Подтверждение !</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">Вы уверены что хотите адалить этот пост ?</div>
+                <div class="modal-footer">
+                    <button type="reset" class="btn btn-secondary" data-bs-dismiss="modal">Нет</button>
+                    <button type="submit" class="btn btn-primary">Да</button>
+                </div>
+            </div>
+        </form>
+      </div>
+    </div>
+    <hr />
+    <div class="row">
+      <div class="col-12">
+        <p class="post-content">{{ post.content|safe }}</p>
+      </div>
+    </div>
+    <hr />
+    <h6>Коментарии</h6>
+    <div class="bg-light rounded p-3 mt-3 border">
+      {% if user.is_authenticated %}
+        <form action="{% url 'posts:post_comment' post_id=post.id %}" method="post">
+          {% csrf_token %}
+          <div class="form-floating">
+            <textarea class="form-control" placeholder="Оставить коментарий" id="floatingTextarea" name="message"></textarea>
+            <label for="floatingTextarea" class="text-secondary">Оставить коментарий</label>
+          </div>
+          <div class="d-flex mt-3">
+            <button class="btn btn-success ms-auto">Сохранить</button>
+          </div>
+        </form>
+      {% else %}
+        <p class="text-danger">Авторизуйтесь для взаимодействии с постом !</p>
+      {% endif %}
+    </div>
+    <hr />
+    {% for comment in comments %}
+      <div class="col-12 border mb-2 p-3">
+        <p>
+          {{ user.username }} <span class="ms-3 text-secondary">{{ comment.created_at|timesince }}</span>
+        </p>
+        <p class="m-0">{{ comment.message }}</p>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

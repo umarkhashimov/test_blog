@@ -1,0 +1,51 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+  <title>Аутентификация</title>
+{% endblock %}
+
+{% block custom_css %}
+  <style>
+    .loginFormContainer{
+      max-width: 600px !important;
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  <div class="container mt-5 pt-5">
+    <div class="loginFormContainer mx-auto">
+      <form method="post" class="loginForm mx-auto p-4 border-2 border">
+        <h5 class="text-center">Регистрация</h5>
+        <a href="{% url "main:home" %}" class="text-center d-block mb-4">Главная страница</a>
+        {% csrf_token %}
+        {{ form|crispy }}
+        <div class="d-flex gap-2 align-items-center">
+          <input type="checkbox" id="showPassword" class="form-check-input cursor-pointer border-2 fs-5 m-0" />
+          <label for="showPassword" class="user-select-none cursor-pointer">Показать пароли</label>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-primary w-100">Создать</button>
+        </div>
+        <div class="mt-4 text-center">
+            <a href="{% url "users:login" %}">Уже есть аккаунт ?</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block custom_js %}
+  <script>
+    const passwordInputs = document.querySelectorAll('input[type="password"]')
+    const showPasswordCheckbox = document.getElementById('showPassword')
+    
+    showPasswordCheckbox.addEventListener('change', function () {
+      passwordInputs.forEach((inp) => {
+        inp.type = this.checked ? 'text' : 'password'
+      })
+    })
+  </script>
+{% endblock %}

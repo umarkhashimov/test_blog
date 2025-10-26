@@ -1,0 +1,30 @@
+{% extends 'layout/base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+    {% include "components/navbar.html" %}
+  <div class="container my-5">
+    <div class="row">
+        <h5>Информация профиля: {{obj.username}}</h5>
+        <hr>
+        <p>Имя: {{obj.first_name|default:"--"}}</p>
+        <p>Фамилия: {{obj.last_name|default:"--"}}</p>
+        <p>Адресс почты: {{obj.email|default:"--"}}</p>
+        <hr>
+        <p>Всего постов: {{ posts_count }}</p>
+        <p>Всего лайков: {{ likes_count }}</p>
+        <p>Всего дизлайков: {{ dislikes_count }}</p>
+        <p>Всего просмотров: {{ views_count }}</p>
+        <hr>
+        <h5 class="mb-4">Обновить профиль: {{user.username}}</h5>
+        <div class="bg-light rounded p-3 border">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div>{{ form|crispy }}</div>
+            <div class="d-flex">
+                <button type="submit" class="ms-auto btn btn-primary">Сохранить</button>
+            </div>
+        </form>
+        </div>
+    </div>
+  </div>
+{% endblock %}

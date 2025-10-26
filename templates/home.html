@@ -1,0 +1,22 @@
+{% extends 'layout/base.html' %}
+
+{% block content %}
+  {% include 'components/navbar.html' %}
+  <div class="container my-5">
+    <h1>Добро пожаловать ! {{ user.username }}</h1>
+
+    {% if user.is_authenticated %}
+      <h5 class="mt-4">Информация профиля:</h5>
+      <hr />
+      <p>Имя: {{ obj.first_name|default:'--' }}</p>
+      <p>Фамилия: {{ obj.last_name|default:'--' }}</p>
+      <p>Адресс почты: {{ obj.email|default:'--' }}</p>
+      <hr />
+      <p>Всего постов: {{ posts_count }}</p>
+      <p>Всего лайков: {{ likes_count }}</p>
+      <p>Всего дизлайков: {{ dislikes_count }}</p>
+      <p>Всего просмотров: {{ views_count }}</p>
+    {% endif %}
+    <p class="mt-5 text-secondary">Здесь может быть что угодно ...</p>
+  </div>
+{% endblock %}
